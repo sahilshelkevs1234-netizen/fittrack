@@ -38,11 +38,23 @@ function parseCookieName(value, fallback) {
   return name;
 }
 
+function parseSameSite(value, cookieSecure) {
+  const raw = value == null || value === '' ? 'lax' : String(value).trim().toLowerCase();
+  if (!['lax', 'none', 'strict'].includes(raw)) {
+    throw new Error('COOKIE_SAME_SITE must be lax, none or strict.');
+  }
+  if (raw === 'none' && !cookieSecure) {
+    throw new Error('COOKIE_SAME_SITE=none requires COOKIE_SECURE=true.');
+  }
+  return raw;
+}
+
 export function readAuthConfig(env = process.env) {
   const nodeEnv = env.NODE_ENV || 'development';
   const sessionTtlHours = parseInteger(env.SESSION_TTL_HOURS, 24, 'SESSION_TTL_HOURS', 1, 720);
   const cookieName = parseCookieName(env.SESSION_COOKIE_NAME, 'fittrack_session');
   const cookieSecure = parseBoolean(env.COOKIE_SECURE, nodeEnv === 'production', 'COOKIE_SECURE');
+  const cookieSameSite = parseSameSite(env.COOKIE_SAME_SITE, cookieSecure);
   const frontendOrigin = parseOrigin(env.FRONTEND_ORIGIN, 'http://localhost:5173');
   const bcryptRounds = parseInteger(env.BCRYPT_ROUNDS, 12, 'BCRYPT_ROUNDS', 4, 15);
 
@@ -52,6 +64,7 @@ export function readAuthConfig(env = process.env) {
     sessionTtlMs: sessionTtlHours * 60 * 60 * 1000,
     cookieName,
     cookieSecure,
+    cookieSameSite,
     frontendOrigin,
     bcryptRounds
   };

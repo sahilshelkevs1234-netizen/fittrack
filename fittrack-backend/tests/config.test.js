@@ -9,6 +9,7 @@ const missingFile = fileURLToPath(new URL('./fixtures/missing.env', import.meta.
 test('missing optional configuration uses defaults', () => {
   assert.deepEqual(loadServerConfig({ env: {}, envFile: missingFile }), {
     port: 5000,
+    host: '0.0.0.0',
     nodeEnv: 'development'
   });
 });
@@ -16,13 +17,15 @@ test('missing optional configuration uses defaults', () => {
 test('environment file values are loaded', () => {
   assert.deepEqual(loadServerConfig({ env: {}, envFile: fixture }), {
     port: 5123,
+    host: '0.0.0.0',
     nodeEnv: 'test'
   });
 });
 
 test('existing environment values take precedence', () => {
-  assert.deepEqual(loadServerConfig({ env: { PORT: '5100' }, envFile: fixture }), {
+  assert.deepEqual(loadServerConfig({ env: { PORT: '5100', HOST: '127.0.0.1' }, envFile: fixture }), {
     port: 5100,
+    host: '127.0.0.1',
     nodeEnv: 'test'
   });
 });

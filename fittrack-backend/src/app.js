@@ -1,5 +1,4 @@
 import express from 'express';
-import cors from 'cors';
 import helmet from 'helmet';
 import { loadAuthConfig } from './config/authConfig.js';
 import { getPool } from './config/db.js';
@@ -16,21 +15,21 @@ import { createProgressRoutes } from './routes/progressRoutes.js';
 import { createWaterLogRoutes } from './routes/waterLogRoutes.js';
 import { createWorkoutLogRoutes } from './routes/workoutLogRoutes.js';
 import { createWorkoutRoutes } from './routes/workoutRoutes.js';
-import healthRoutes from './routes/healthRoutes.js';
+import { createHealthRoutes } from './routes/healthRoutes.js';
 
 export function createApp({ pool, authConfig, loginRateLimit } = {}) {
   const resolvedAuthConfig = authConfig ?? loadAuthConfig();
   const resolvePool = pool ? () => pool : getPool;
 
   const app = express();
-  app.use(cors({
-    origin: process.env.CORS_ORIGIN,
-    credentials: true
-  }));
+  if (resolvedAuthConfig.nodeEnv === 'production') {
+    app.set('trust proxy', 1);
+  }
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(createCorsMiddleware({ frontendOrigin: resolvedAuthConfig.frontendOrigin }));
   app.use(express.json());
-  app.use('/api', healthRoutes);
+
+  app.use('/api', createHealthRoutes({ getPool: resolvePool }));
   app.use('/api/auth', createAuthRoutes({
     getPool: resolvePool,
     authConfig: resolvedAuthConfig,

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { apiClient, ApiError } from '../src/api.js';
+import { apiClient, ApiError, normalizeBaseUrl } from '../src/api.js';
 
 const originalFetch = globalThis.fetch;
 
@@ -64,6 +64,13 @@ test('handles 204 No Content and invalid JSON safely', async () => {
   mockFetch({ status: 200, body: '{invalid-json', contentType: 'application/json' });
   const invalidJson = await apiClient.get('/broken', { baseUrl: 'http://localhost:5000/api' });
   assert.equal(invalidJson, null);
+});
+
+test('normalizeBaseUrl handles trailing slashes, missing /api, and empty values', () => {
+  assert.equal(normalizeBaseUrl(''), '/api');
+  assert.equal(normalizeBaseUrl('http://localhost:5000'), 'http://localhost:5000/api');
+  assert.equal(normalizeBaseUrl('https://fittrack-api.example.com/'), 'https://fittrack-api.example.com/api');
+  assert.equal(normalizeBaseUrl('https://fittrack-api.example.com/api/'), 'https://fittrack-api.example.com/api');
 });
 
 test('throws ApiError on HTTP errors with parsed message and status', async () => {

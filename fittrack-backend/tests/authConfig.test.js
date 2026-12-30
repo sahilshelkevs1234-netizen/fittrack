@@ -11,6 +11,7 @@ test('auth settings use safe defaults in development', () => {
     sessionTtlMs: 24 * 60 * 60 * 1000,
     cookieName: 'fittrack_session',
     cookieSecure: false,
+    cookieSameSite: 'lax',
     frontendOrigin: 'http://localhost:5173',
     bcryptRounds: 12
   });
@@ -44,6 +45,8 @@ test('auth settings reject invalid values', () => {
     { SESSION_TTL_HOURS: '721' },
     { SESSION_COOKIE_NAME: 'bad name;' },
     { COOKIE_SECURE: 'yes' },
+    { COOKIE_SAME_SITE: 'invalid' },
+    { COOKIE_SAME_SITE: 'none', COOKIE_SECURE: 'false' },
     { FRONTEND_ORIGIN: 'not-a-url' },
     { FRONTEND_ORIGIN: 'ftp://example.com' },
     { BCRYPT_ROUNDS: '3' },
@@ -68,6 +71,14 @@ test('session cookie options match security requirements', () => {
     httpOnly: true,
     secure: true,
     sameSite: 'lax',
+    path: '/'
+  });
+
+  const crossSiteConfig = readAuthConfig({ NODE_ENV: 'production', COOKIE_SAME_SITE: 'none' });
+  assert.deepEqual(sessionCookieOptions(crossSiteConfig, { clear: true }), {
+    httpOnly: true,
+    secure: true,
+    sameSite: 'none',
     path: '/'
   });
 });

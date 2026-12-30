@@ -1,14 +1,16 @@
 import { loadServerConfig } from './config/serverConfig.js';
+import { loadAuthConfig } from './config/authConfig.js';
 import { closePool } from './config/db.js';
 
-
-
-const { port } = loadServerConfig();
+const { port, host, nodeEnv } = loadServerConfig();
+const authConfig = loadAuthConfig();
 // Load the application after the environment file has been read.
 const { default: app } = await import('./app.js');
 
-const server = app.listen(port, () => {
-  console.log(`FitTrack backend listening on port ${port}`);
+const server = app.listen(port, host, () => {
+  console.log(
+    `FitTrack backend listening on http://${host}:${port} (env=${nodeEnv}, origin=${authConfig.frontendOrigin})`
+  );
 });
 
 function shutdown() {

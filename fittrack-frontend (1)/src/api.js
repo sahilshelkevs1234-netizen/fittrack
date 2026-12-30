@@ -1,7 +1,14 @@
+export function normalizeBaseUrl(rawBaseUrl = '') {
+  const trimmed = String(rawBaseUrl || '').trim().replace(/\/+$/, '');
+  if (!trimmed) return '/api';
+  if (/\/api$/i.test(trimmed)) return trimmed;
+  return `${trimmed}/api`;
+}
+
 const DEFAULT_BASE_URL =
   typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_BASE_URL
-    ? import.meta.env.VITE_API_BASE_URL
-    : '';
+    ? normalizeBaseUrl(import.meta.env.VITE_API_BASE_URL)
+    : '/api';
 
 export class ApiError extends Error {
   constructor(message, { status = 0, statusText = '', data = null, url = '' } = {}) {
@@ -18,7 +25,7 @@ function buildUrl(path, baseUrl = DEFAULT_BASE_URL) {
   if (/^https?:\/\//i.test(path)) {
     return path;
   }
-  const normalizedBase = baseUrl.replace(/\/+$/, '');
+  const normalizedBase = normalizeBaseUrl(baseUrl);
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   return `${normalizedBase}${normalizedPath}`;
 }

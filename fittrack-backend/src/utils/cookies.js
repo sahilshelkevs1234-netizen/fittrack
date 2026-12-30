@@ -22,7 +22,7 @@ export function sessionCookieOptions(authConfig, { clear = false } = {}) {
   const options = {
     httpOnly: true,
     secure: Boolean(authConfig.cookieSecure),
-    sameSite: 'lax',
+    sameSite: authConfig.cookieSameSite || 'lax',
     path: '/'
   };
 

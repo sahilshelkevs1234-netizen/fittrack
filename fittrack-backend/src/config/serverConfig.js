@@ -15,6 +15,7 @@ export function loadServerConfig(options = {}) {
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error('PORT must be an integer between 1 and 65535.');
   }
+  const host = (env.HOST || '0.0.0.0').trim() || '0.0.0.0';
 
-  return { port, nodeEnv: env.NODE_ENV || 'development' };
+  return { port, host, nodeEnv: env.NODE_ENV || 'development' };
 }
