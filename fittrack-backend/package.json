@@ -1,0 +1,33 @@
+{
+  "name": "fittrack-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test",
+    "test:mysql": "node --test integration/mysql.integration.js integration/auth.integration.js integration/profileGoal.integration.js integration/food.integration.js integration/water.integration.js integration/workout.integration.js integration/dashboard.integration.js integration/progress.integration.js",
+    "db:create": "node scripts/database.js create",
+    "db:schema": "node scripts/database.js schema",
+    "db:migrate": "node scripts/database.js migrate",
+    "db:seed": "node scripts/database.js seed",
+    "db:check": "node scripts/database.js check"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "express-validator": "^7.3.2",
+    "helmet": "^9.0.0",
+    "mysql2": "^3.27.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
+  }
+}
