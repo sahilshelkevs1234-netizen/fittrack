@@ -36,6 +36,11 @@ test('auth settings parse valid overrides and normalize origin', () => {
   assert.equal(config.cookieSecure, true);
   assert.equal(config.frontendOrigin, 'https://fittrack.example');
   assert.equal(config.bcryptRounds, 10);
+
+  const corsFallback = readAuthConfig({
+    CORS_ORIGIN: 'https://fittrackwebsite-seven.vercel.app/'
+  });
+  assert.equal(corsFallback.frontendOrigin, 'https://fittrackwebsite-seven.vercel.app');
 });
 
 test('auth settings reject invalid values', () => {
@@ -48,6 +53,7 @@ test('auth settings reject invalid values', () => {
     { COOKIE_SAME_SITE: 'invalid' },
     { COOKIE_SAME_SITE: 'none', COOKIE_SECURE: 'false' },
     { FRONTEND_ORIGIN: 'not-a-url' },
+    { FRONTEND_ORIGIN: '*' },
     { FRONTEND_ORIGIN: 'ftp://example.com' },
     { BCRYPT_ROUNDS: '3' },
     { BCRYPT_ROUNDS: '16' }

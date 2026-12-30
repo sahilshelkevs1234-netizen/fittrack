@@ -17,7 +17,10 @@ function parseBoolean(value, fallback, name) {
 }
 
 function parseOrigin(value, fallback) {
-  const raw = value == null || value === '' ? fallback : String(value).trim();
+  const raw = value == null || String(value).trim() === '' ? fallback : String(value).trim();
+  if (raw === '*') {
+    throw new Error('FRONTEND_ORIGIN cannot be a wildcard (*).');
+  }
   let parsed;
   try {
     parsed = new URL(raw);
@@ -55,7 +58,7 @@ export function readAuthConfig(env = process.env) {
   const cookieName = parseCookieName(env.SESSION_COOKIE_NAME, 'fittrack_session');
   const cookieSecure = parseBoolean(env.COOKIE_SECURE, nodeEnv === 'production', 'COOKIE_SECURE');
   const cookieSameSite = parseSameSite(env.COOKIE_SAME_SITE, cookieSecure);
-  const frontendOrigin = parseOrigin(env.FRONTEND_ORIGIN, 'http://localhost:5173');
+  const frontendOrigin = parseOrigin(env.FRONTEND_ORIGIN || env.CORS_ORIGIN, 'http://localhost:5173');
   const bcryptRounds = parseInteger(env.BCRYPT_ROUNDS, 12, 'BCRYPT_ROUNDS', 4, 15);
 
   return {
