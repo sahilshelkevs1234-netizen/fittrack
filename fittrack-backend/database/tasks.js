@@ -5,8 +5,10 @@ import { foodCatalogue, workoutCatalogue } from './catalogue.js';
 
 export async function createDatabase(config) {
   const name = validateDatabaseName(config.database);
-  const { host, port, user, password } = config;
-  const connection = await mysql.createConnection({ host, port, user, password });
+  const { host, port, user, password, ssl } = config;
+  const options = { host, port, user, password };
+  if (ssl) options.ssl = ssl;
+  const connection = await mysql.createConnection(options);
   try {
     await connection.query('CREATE DATABASE IF NOT EXISTS ?? CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci', [name]);
   } finally {
